@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+
+  <title>Juego de memoria de colores</title>
+
+  <style>
+
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 40px;
+    }
+    .contenedor {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-gap: 15px;
+      justify-content: center;
+    }
+    button {
+      width: 100px;
+      height: 100px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0; /* Esconde texto si lo hubiera */
+    }
+    .oculto {
+      visibility: hidden;
+    }
+    footer {
+      padding: 2rem;
+    }
+
+  </style>
+
+</head>
+<body>
+  <h1>Juego de Memoria de Colores 🎨</h1>
+  <p>Haz clic en dos botones para encontrar la pareja de colores.</p>
+
+  <div class="contenedor" id="contenedor-botones"></div>
+
+  <script>
+
+    // Colores disponibles (cada color aparece en pares)
+    let colores = [
+      "red", "red",
+      "blue", "blue",
+      "green", "green",
+      "yellow", "yellow",
+      "purple"
+    ];
+
+    // Desordenamos los colores con algoritmo aleatorio
+    colores = colores.sort(() => Math.random() - 0.5);
+
+    const contenedor = document.getElementById("contenedor-botones");
+
+    // Crear botones dinámicamente
+    colores.forEach((color, indice) => {
+      const boton = document.createElement("button");
+      boton.setAttribute("data-color", color);
+      boton.setAttribute("data-indice", indice);
+      boton.style.backgroundColor = "gray"; // color oculto inicial
+      contenedor.appendChild(boton);
+    });
+
+    let botonesSeleccionados = [];
+    let bloqueo = false;
+
+    // Función para mostrar color del botón
+    function mostrarColor(boton) {
+      boton.style.backgroundColor = boton.getAttribute("data-color");
+    }
+
+    // Función para ocultar color del botón
+    function ocultarColor(boton) {
+      boton.style.backgroundColor = "gray";
+    }
+
+    // Evento de clic para cada botón
+    contenedor.addEventListener("click", function(evento) {
+      const boton = evento.target;
+
+      // Evitamos clics en espacios vacíos o si está bloqueado
+      if (boton.tagName !== "BUTTON" || bloqueo) return;
+
+      // Mostrar color al hacer clic
+      mostrarColor(boton);
+
+      // Guardamos el botón seleccionado
+      botonesSeleccionados.push(boton);
+
+      if (botonesSeleccionados.length === 2) {
+        bloqueo = true; 
+        setTimeout(() => {
+          const [boton1, boton2] = botonesSeleccionados;
+          if (boton1.getAttribute("data-color") === boton2.getAttribute("data-color")) {
+            boton1.classList.add("oculto");
+            boton2.classList.add("oculto");
+          } else {
+            ocultarColor(boton1);
+            ocultarColor(boton2);
+          }
+          botonesSeleccionados = [];
+          bloqueo = false;
+
+          // Verificamos si ya no quedan botones visibles
+          const botonesRestantes = document.querySelectorAll("button:not(.oculto)");
+          if (botonesRestantes.length === 0) {
+            alert("🎉 ¡Felicidades!, tienes todas las parejas.");
+          }
+        }, 800);
+      }
+    });
+  </script>
+
+  <footer class="footer-section">
+        2025 Reto N°12: HTML Y Estilos con CSS - Todos los derechos reservados
+  </footer>
+
+</body>
+
+</html>
